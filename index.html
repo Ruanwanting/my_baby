@@ -1100,9 +1100,8 @@
                     <span class="ph-num">第 ${i + 1} 张照片</span>
                 `;
 
-                // 真实照片
+                // 真实照片（先绑定事件再设置src，防止缓存导致加载事件丢失）
                 const img = document.createElement('img');
-                img.src = `photo${i + 1}.jpg`;
                 img.alt = `我们的照片 ${i + 1}`;
                 img.style.display = 'none';
                 img.onload = function() {
@@ -1113,6 +1112,7 @@
                     this.style.display = 'none';
                     placeholder.style.display = 'flex';
                 };
+                img.src = `photo${i + 1}.jpg`;
 
                 slide.appendChild(img);
                 slide.appendChild(placeholder);
