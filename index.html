@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>💖 给你的一份心意</title>
+    <style>
+        /* ========================================
+           全局样式 & 粉色系主题
+           ======================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+            background: linear-gradient(135deg, #fdf5f6 0%, #f9ebef 25%, #f5dfe5 50%, #f9ebef 75%, #fdf5f6 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #7a6670;
+            position: relative;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            25% { background-position: 100% 0%; }
+            50% { background-position: 100% 100%; }
+            75% { background-position: 0% 100%; }
+        }
+
+        /* ========================================
+           飘落爱心容器
+           ======================================== */
+        #hearts-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .floating-heart {
+            position: absolute;
+            top: -60px;
+            color: #d4b0bd;
+            opacity: 0.4;
+            animation: fall linear infinite;
+            font-size: 24px;
+            pointer-events: none;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg) scale(1);
+                opacity: 0.4;
+            }
+            20% {
+                opacity: 0.6;
+            }
+            50% {
+                transform: translateY(50vh) rotate(180deg) scale(1.1);
+                opacity: 0.5;
+            }
+            80% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(105vh) rotate(360deg) scale(0.6);
+                opacity: 0;
+            }
+        }
+
+        @keyframes sway {
+            0%, 100% { margin-left: 0px; }
+            25% { margin-left: 20px; }
+            75% { margin-left: -20px; }
+        }
+
+        /* ========================================
+           主内容区域
+           ======================================== */
+        .main-content {
+            position: relative;
+            z-index: 1;
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 40px;
+        }
+
+        /* ========================================
+           音乐控制按钮
+           ======================================== */
+        .music-toggle {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            z-index: 100;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid #d4b0bd;
+            background: rgba(255, 255, 255, 0.85);
+            color: #c495a8;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 10px rgba(196, 149, 168, 0.2);
+            transition: all 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .music-toggle:active {
+            transform: scale(0.9);
+            background: #faf4f6;
+        }
+
+        .music-toggle.playing {
+            animation: musicPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes musicPulse {
+            0%, 100% { box-shadow: 0 2px 10px rgba(196, 149, 168, 0.2); }
+            50% { box-shadow: 0 2px 20px rgba(196, 149, 168, 0.5); }
+        }
+
+        /* ========================================
+           区块通用样式
+           ======================================== */
+        .section {
+            width: 100%;
+            text-align: center;
+            padding: 30px 0;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .hidden-section {
+            display: none;
+        }
+
+        .section.revealed {
+            display: block;
+            animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            50% {
+                transform: scale(1.08);
+            }
+            70% {
+                transform: scale(0.95);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* ========================================
+           初始页面 - 欢迎区域
+           ======================================== */
+        .hero-content {
+            padding: 60px 20px 40px;
+        }
+
+        .hero-subtitle {
+            font-size: 1.1rem;
+            color: #8b6b7a;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+            opacity: 0.8;
+        }
+
+        .hero-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #b88595;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 8px rgba(184, 133, 149, 0.15);
+        }
+
+        .heart-icon {
+            font-size: 80px;
+            margin: 20px 0 30px;
+            animation: heartbeatLarge 1.2s ease-in-out infinite;
+        }
+
+        @keyframes heartbeatLarge {
+            0%, 100% { transform: scale(1); }
+            14% { transform: scale(1.15); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.12); }
+            56% { transform: scale(1); }
+        }
+
+        /* ========================================
+           主按钮样式
+           ======================================== */
+        .btn-love {
+            display: inline-block;
+            background: linear-gradient(135deg, #d4b0bd, #c495a8);
+            color: #fff;
+            border: none;
+            padding: 16px 40px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            letter-spacing: 2px;
+            box-shadow: 0 6px 25px rgba(196, 149, 168, 0.4);
+            animation: btnPulse 2s ease-in-out infinite;
+            transition: all 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-love::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 60%);
+            animation: shimmer 2s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { transform: translate(-30%, -30%); }
+            50% { transform: translate(30%, 30%); }
+        }
+
+        @keyframes btnPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 6px 25px rgba(196, 149, 168, 0.4);
+            }
+            50% {
+                transform: scale(1.06);
+                box-shadow: 0 10px 35px rgba(196, 149, 168, 0.6);
+            }
+        }
+
+        .btn-love:active {
+            transform: scale(0.95) !important;
+            box-shadow: 0 3px 15px rgba(196, 149, 168, 0.3) !important;
+            animation: none;
+        }
+
+        /* 次级按钮 */
+        .btn-secondary {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.75);
+            color: #c495a8;
+            border: 2px solid #d4b0bd;
+            padding: 14px 32px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(196, 149, 168, 0.15);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            -webkit-tap-highlight-color: transparent;
+            margin-top: 25px;
+        }
+
+        .btn-secondary:active {
+            transform: scale(0.95);
+            background: #faf4f6;
+        }
+
+        /* ========================================
+           名字展示区域
+           ======================================== */
+        .love-name {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #a57a8a;
+            margin: 15px 0 8px;
+            text-shadow: 0 3px 10px rgba(165, 122, 138, 0.2);
+            animation: popIn 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            line-height: 1.4;
+        }
+
+        .love-nickname {
+            font-size: 1.1rem;
+            color: #8b6b7a;
+            margin-bottom: 20px;
+            opacity: 0.7;
+        }
+
+        /* ========================================
+           实时时钟
+           ======================================== */
+        .clock-wrapper {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 20px 30px;
+            margin: 20px auto;
+            display: inline-block;
+            border: 1px solid rgba(212, 176, 189, 0.3);
+            box-shadow: 0 4px 20px rgba(196, 149, 168, 0.1);
+            animation: popIn 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .clock-date {
+            font-size: 0.95rem;
+            color: #8b6b7a;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        .clock-time {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #b88595;
+            letter-spacing: 2px;
+            font-variant-numeric: tabular-nums;
+            font-family: "SF Mono", "Menlo", "Consolas", monospace;
+        }
+
+        .clock-separator {
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* ========================================
+           分隔装饰线
+           ======================================== */
+        .divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 25px 0;
+            opacity: 0.5;
+        }
+
+        .divider-line {
+            width: 40px;
+            height: 1px;
+            background: #d4b0bd;
+        }
+
+        .divider-heart {
+            font-size: 14px;
+        }
+
+        /* ========================================
+           语言卡片网格
+           ======================================== */
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #a57a8a;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+
+        .languages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 12px;
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto 10px;
+        }
+
+        .lang-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 14px;
+            padding: 14px 10px;
+            text-align: center;
+            border: 1px solid rgba(212, 176, 189, 0.2);
+            box-shadow: 0 2px 10px rgba(196, 149, 168, 0.06);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .lang-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .lang-card:active {
+            transform: scale(0.96);
+            background: #faf4f6;
+        }
+
+        .lang-name {
+            font-size: 0.8rem;
+            color: #8b6b7a;
+            margin-bottom: 6px;
+            opacity: 0.75;
+            letter-spacing: 0.5px;
+        }
+
+        .lang-text {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #b88595;
+            line-height: 1.4;
+        }
+
+        .lang-card[lang="ar"] .lang-text,
+        .lang-card[lang="he"] .lang-text {
+            direction: rtl;
+            font-size: 1.1rem;
+        }
+
+        /* ========================================
+           照片轮播区域
+           ======================================== */
+        .carousel-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 350px;
+            margin: 0 auto;
+            animation: popIn 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .carousel-viewport {
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #e8d0da, #d4b0bd, #cca0b0);
+            padding: 6px;
+            box-shadow: 0 8px 35px rgba(196, 149, 168, 0.3);
+            touch-action: pan-y pinch-zoom;
+        }
+
+        .carousel-track {
+            display: flex;
+            transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            will-change: transform;
+        }
+
+        .carousel-slide {
+            min-width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .carousel-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .carousel-slide .slide-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #faf4f6, #f2dfe5);
+            color: #c495a8;
+        }
+
+        .slide-placeholder .ph-icon {
+            font-size: 60px;
+            margin-bottom: 10px;
+            animation: heartbeatLarge 1.2s ease-in-out infinite;
+        }
+
+        .slide-placeholder .ph-num {
+            font-size: 0.9rem;
+            color: #8b6b7a;
+            opacity: 0.7;
+        }
+
+        /* 导航箭头 */
+        .carousel-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(212, 176, 189, 0.4);
+            color: #c495a8;
+            font-size: 16px;
+            cursor: pointer;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 10px rgba(196, 149, 168, 0.15);
+            transition: all 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+            backdrop-filter: blur(10px);
+            user-select: none;
+        }
+
+        .carousel-arrow:active {
+            transform: translateY(-50%) scale(0.9);
+            background: #faf4f6;
+        }
+
+        .carousel-arrow.prev { left: 8px; }
+        .carousel-arrow.next { right: 8px; }
+
+        /* 导航圆点 */
+        .carousel-dots {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .carousel-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(196, 149, 168, 0.25);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+            padding: 0;
+        }
+
+        .carousel-dot.active {
+            background: #c495a8;
+            width: 28px;
+            border-radius: 5px;
+        }
+
+        /* 页码指示器 */
+        .carousel-counter {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #8b6b7a;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        .photo-caption {
+            margin-top: 15px;
+            font-size: 1.1rem;
+            color: #a57a8a;
+            font-weight: 600;
+            letter-spacing: 1px;
+            animation: popIn 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.3s backwards;
+        }
+
+        /* ========================================
+           页脚
+           ======================================== */
+        .footer {
+            text-align: center;
+            padding: 40px 20px 30px;
+            color: #8b6b7a;
+            opacity: 0.5;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+        }
+
+        /* ========================================
+           响应式适配
+           ======================================== */
+        @media (max-width: 380px) {
+            .hero-title { font-size: 1.4rem; }
+            .love-name { font-size: 1.6rem; }
+            .clock-time { font-size: 1.8rem; }
+            .languages-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
+            .lang-card { padding: 10px 8px; }
+            .lang-text { font-size: 0.9rem; }
+            .btn-love { padding: 14px 32px; font-size: 1rem; }
+            .carousel-wrapper { max-width: 280px; }
+            .slide-placeholder .ph-icon { font-size: 50px; }
+            .carousel-arrow { width: 34px; height: 34px; font-size: 14px; }
+        }
+
+        @media (min-width: 768px) {
+            .hero-title { font-size: 2.2rem; }
+            .love-name { font-size: 2.8rem; }
+            .languages-grid { grid-template-columns: repeat(5, 1fr); }
+        }
+
+        /* ========================================
+           粒子装饰
+           ======================================== */
+        .sparkle {
+            position: absolute;
+            pointer-events: none;
+            animation: sparkleFloat 2s ease-out forwards;
+            font-size: 16px;
+            z-index: 10;
+        }
+
+        @keyframes sparkleFloat {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--dx), var(--dy)) scale(0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== 飘落爱心容器 ==================== -->
+    <div id="hearts-container"></div>
+
+    <!-- ==================== 音乐控制按钮 ==================== -->
+    <button class="music-toggle playing" id="musicToggle" title="暂停/播放音乐">
+        🎵
+    </button>
+
+    <!-- ==================== 主内容 ==================== -->
+    <div class="main-content">
+
+        <!-- ===== 初始区域：欢迎 + 第一个按钮 ===== -->
+        <div class="section" id="section-welcome">
+            <div class="hero-content">
+                <p class="hero-subtitle">✨ 嗨，有个人想对你说 ✨</p>
+                <h1 class="hero-title">这里有一份心意<br>等待你来开启 💌</h1>
+                <div class="heart-icon">💖</div>
+                <button class="btn-love" id="btnStart" onclick="revealLove()">
+                    点 击 这 里
+                </button>
+            </div>
+            <div class="divider">
+                <span class="divider-line"></span>
+                <span class="divider-heart">💕</span>
+                <span class="divider-line"></span>
+            </div>
+        </div>
+
+        <!-- ===== 第二区域：名字 + 实时时钟 ===== -->
+        <div class="section hidden-section" id="section-love">
+            <div class="love-name">小富富我爱你！！！</div>
+            <p class="love-nickname">💗 你就是我的全世界 💗</p>
+
+            <div class="clock-wrapper">
+                <div class="clock-date" id="clockDate">----年--月--日</div>
+                <div class="clock-time" id="clockTime">--:--:--</div>
+            </div>
+
+            <button class="btn-secondary" id="btnLanguages" onclick="revealLanguages()">
+                🌍 看看世界各地怎么说 🌍
+            </button>
+
+            <div class="divider">
+                <span class="divider-line"></span>
+                <span class="divider-heart">💕</span>
+                <span class="divider-line"></span>
+            </div>
+        </div>
+
+        <!-- ===== 第三区域：30种语言翻译 ===== -->
+        <div class="section hidden-section" id="section-languages">
+            <div class="section-title">🌏 「我爱你」的30种语言 🌏</div>
+            <div class="languages-grid" id="languagesGrid">
+                <!-- JS 动态生成 -->
+            </div>
+
+            <button class="btn-secondary" id="btnPhoto" onclick="revealPhoto()">
+                📸 还有惊喜给你 📸
+            </button>
+
+            <div class="divider">
+                <span class="divider-line"></span>
+                <span class="divider-heart">💕</span>
+                <span class="divider-line"></span>
+            </div>
+        </div>
+
+        <!-- ===== 第四区域：照片轮播 ===== -->
+        <div class="section hidden-section" id="section-photo">
+            <div class="section-title">📷 我们的回忆 📷</div>
+
+            <div class="carousel-wrapper" id="carouselWrapper">
+                <div class="carousel-viewport" id="carouselViewport">
+                    <div class="carousel-track" id="carouselTrack">
+                        <!-- JS 动态生成 5 张幻灯片 -->
+                    </div>
+                    <button class="carousel-arrow prev" id="carouselPrev" aria-label="上一张">◀</button>
+                    <button class="carousel-arrow next" id="carouselNext" aria-label="下一张">▶</button>
+                </div>
+                <div class="carousel-dots" id="carouselDots"></div>
+                <div class="carousel-counter" id="carouselCounter">1 / 5</div>
+            </div>
+
+            <p class="photo-caption">✨ 和你在一起的每一天都是惊喜 ✨</p>
+
+            <div class="divider">
+                <span class="divider-line"></span>
+                <span class="divider-heart">💕</span>
+                <span class="divider-line"></span>
+            </div>
+        </div>
+
+        <!-- ===== 页脚 ===== -->
+        <div class="footer">
+            💖 Made with Love 💖
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // 30种语言数据
+        // ========================================
+        const languages = [
+            { name: '中文（简体）', text: '我爱你' },
+            { name: 'English', text: 'I love you' },
+            { name: '日本語', text: '愛してる' },
+            { name: '한국어', text: '사랑해' },
+            { name: 'Français', text: "Je t'aime" },
+            { name: 'Deutsch', text: 'Ich liebe dich' },
+            { name: 'Español', text: 'Te amo' },
+            { name: 'Italiano', text: 'Ti amo' },
+            { name: 'Português', text: 'Eu te amo' },
+            { name: 'Русский', text: 'Я тебя люблю' },
+            { name: 'العربية', text: 'أحبك', dir: 'rtl' },
+            { name: 'हिन्दी', text: 'मैं तुमसे प्यार करता हूँ' },
+            { name: 'Nederlands', text: 'Ik hou van jou' },
+            { name: 'Ελληνικά', text: "Σ' αγαπώ" },
+            { name: 'ไทย', text: 'ฉันรักคุณ' },
+            { name: 'Tiếng Việt', text: 'Anh yêu em' },
+            { name: 'Bahasa Indonesia', text: 'Aku cinta kamu' },
+            { name: 'Türkçe', text: 'Seni seviyorum' },
+            { name: 'Polski', text: 'Kocham cię' },
+            { name: 'Svenska', text: 'Jag älskar dig' },
+            { name: 'Norsk', text: 'Jeg elsker deg' },
+            { name: 'Dansk', text: 'Jeg elsker dig' },
+            { name: 'Suomi', text: 'Rakastan sinua' },
+            { name: 'Čeština', text: 'Miluji tě' },
+            { name: 'Română', text: 'Te iubesc' },
+            { name: 'Magyar', text: 'Szeretlek' },
+            { name: 'עברית', text: 'אני אוהב אותך', dir: 'rtl' },
+            { name: 'Bahasa Melayu', text: 'Saya cinta kamu' },
+            { name: 'Filipino', text: 'Mahal kita' },
+            { name: 'Kiswahili', text: 'Nakupenda' }
+        ];
+
+        // ========================================
+        // 飘落爱心生成
+        // ========================================
+        const heartsContainer = document.getElementById('hearts-container');
+        const heartEmojis = ['💖', '💕', '💗', '💝', '🩷', '💓', '💞', '🌸', '✨', '🫧'];
+
+        function createHeart() {
+            const heart = document.createElement('span');
+            heart.className = 'floating-heart';
+            heart.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.fontSize = (14 + Math.random() * 26) + 'px';
+            heart.style.animationDuration = (8 + Math.random() * 14) + 's';
+            heart.style.animationDelay = '0s';
+            heart.style.opacity = (0.2 + Math.random() * 0.35);
+            // 添加左右摇摆
+            heart.style.animationName = 'fall';
+            const swayAmount = (Math.random() * 40 - 20);
+            heart.style.setProperty('--sway', swayAmount + 'px');
+            heartsContainer.appendChild(heart);
+
+            // 动画结束后移除
+            const duration = parseFloat(heart.style.animationDuration) * 1000;
+            setTimeout(() => {
+                if (heart.parentNode) {
+                    heart.remove();
+                }
+            }, duration + 500);
+        }
+
+        // 初始生成一些爱心
+        function initHearts() {
+            for (let i = 0; i < 15; i++) {
+                setTimeout(() => createHeart(), i * 400);
+            }
+            // 持续生成
+            setInterval(createHeart, 1800);
+        }
+
+        initHearts();
+
+        // ========================================
+        // 背景音乐 - Web Audio API 生成轻柔环境音
+        // ========================================
+        let audioCtx = null;
+        let musicPlaying = true;
+        let musicNodes = [];
+        let musicInterval = null;
+        let musicInitialized = false;
+
+        function createAmbientMusic() {
+            if (!audioCtx) {
+                try {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                } catch (e) {
+                    return;
+                }
+            }
+
+            // 音符序列 - 柔和的大调旋律（C大调，温馨感）
+            const notes = [
+                261.63, 329.63, 392.00, 349.23,
+                293.66, 349.23, 440.00, 392.00,
+                329.63, 392.00, 523.25, 440.00,
+                349.23, 293.66, 261.63, 329.63
+            ];
+
+            let noteIndex = 0;
+            const gainNode = audioCtx.createGain();
+            gainNode.gain.value = 0.07;
+            gainNode.connect(audioCtx.destination);
+            musicNodes.push(gainNode);
+
+            function playNextNote() {
+                if (!musicPlaying || audioCtx.state === 'suspended') return;
+
+                const osc = audioCtx.createOscillator();
+                const noteGain = audioCtx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.value = notes[noteIndex % notes.length];
+
+                noteGain.gain.setValueAtTime(0, audioCtx.currentTime);
+                noteGain.gain.linearRampToValueAtTime(0.05, audioCtx.currentTime + 0.3);
+                noteGain.gain.linearRampToValueAtTime(0.02, audioCtx.currentTime + 2.0);
+                noteGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 2.8);
+
+                osc.connect(noteGain);
+                noteGain.connect(gainNode);
+
+                osc.start(audioCtx.currentTime);
+                osc.stop(audioCtx.currentTime + 3.0);
+
+                musicNodes.push(osc, noteGain);
+                noteIndex++;
+            }
+
+            playNextNote();
+            musicInterval = setInterval(playNextNote, 2200);
+        }
+
+        function stopMusic() {
+            musicPlaying = false;
+            if (musicInterval) {
+                clearInterval(musicInterval);
+                musicInterval = null;
+            }
+            musicNodes.forEach(node => {
+                try { node.stop(); } catch (e) { /* 已停止 */ }
+            });
+            musicNodes = [];
+        }
+
+        function startMusic() {
+            musicPlaying = true;
+            createAmbientMusic();
+        }
+
+        function toggleMusic() {
+            const btn = document.getElementById('musicToggle');
+            if (musicPlaying) {
+                stopMusic();
+                btn.textContent = '🔇';
+                btn.classList.remove('playing');
+            } else {
+                startMusic();
+                btn.textContent = '🎵';
+                btn.classList.add('playing');
+            }
+        }
+
+        // 在用户首次交互时启动音乐（绕过移动端自动播放限制）
+        async function initMusicOnInteraction() {
+            if (musicInitialized) return;
+            musicInitialized = true;
+
+            if (!audioCtx) {
+                try {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                } catch (e) {
+                    return;
+                }
+            }
+
+            if (audioCtx.state === 'suspended') {
+                await audioCtx.resume();
+            }
+
+            if (musicPlaying && !musicInterval) {
+                createAmbientMusic();
+            }
+
+            document.getElementById('musicToggle').classList.add('playing');
+        }
+
+        document.getElementById('musicToggle').addEventListener('click', function(e) {
+            e.stopPropagation();
+            initMusicOnInteraction();
+            toggleMusic();
+        });
+
+        // ========================================
+        // 实时时钟
+        // ========================================
+        function updateClock() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+
+            const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+            const weekday = weekdays[now.getDay()];
+
+            const dateEl = document.getElementById('clockDate');
+            const timeEl = document.getElementById('clockTime');
+
+            if (dateEl) {
+                dateEl.textContent = `${year}年${month}月${day}日 星期${weekday}`;
+            }
+            if (timeEl) {
+                timeEl.innerHTML = `${hours}<span class="clock-separator">:</span>${minutes}<span class="clock-separator">:</span>${seconds}`;
+            }
+        }
+
+        let clockInterval = null;
+
+        function startClock() {
+            updateClock();
+            clockInterval = setInterval(updateClock, 1000);
+        }
+
+        // ========================================
+        // 点击粒子特效
+        // ========================================
+        function spawnSparkles(x, y) {
+            const emojis = ['💖', '✨', '💕', '💗', '🌟', '💝'];
+            for (let i = 0; i < 6; i++) {
+                const sparkle = document.createElement('span');
+                sparkle.className = 'sparkle';
+                sparkle.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                sparkle.style.position = 'fixed';
+                sparkle.style.left = x + 'px';
+                sparkle.style.top = y + 'px';
+                sparkle.style.fontSize = (12 + Math.random() * 18) + 'px';
+                sparkle.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
+                sparkle.style.setProperty('--dy', (Math.random() * -100 - 30) + 'px');
+                document.body.appendChild(sparkle);
+                setTimeout(() => sparkle.remove(), 2000);
+            }
+        }
+
+        // ========================================
+        // 渲染语言卡片
+        // ========================================
+        function renderLanguages() {
+            const grid = document.getElementById('languagesGrid');
+            grid.innerHTML = '';
+            languages.forEach((lang, index) => {
+                const card = document.createElement('div');
+                card.className = 'lang-card';
+                if (lang.dir === 'rtl') {
+                    card.setAttribute('lang', 'ar');
+                }
+                card.innerHTML = `
+                    <div class="lang-name">${lang.name}</div>
+                    <div class="lang-text">${lang.text}</div>
+                `;
+                grid.appendChild(card);
+
+                // 交错动画
+                setTimeout(() => {
+                    card.classList.add('visible');
+                }, index * 60);
+            });
+        }
+
+        // ========================================
+        // 交互逻辑：逐步展示
+        // ========================================
+        function revealSection(sectionId, scrollTargetId) {
+            const section = document.getElementById(sectionId);
+            section.classList.remove('hidden-section');
+            // 强制重排后添加动画类
+            void section.offsetWidth;
+            section.classList.add('revealed');
+
+            // 平滑滚动到目标
+            setTimeout(() => {
+                const target = document.getElementById(scrollTargetId || sectionId);
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 150);
+        }
+
+        function revealLove() {
+            initMusicOnInteraction();
+            revealSection('section-love');
+            startClock();
+
+            // 在按钮位置产生粒子特效
+            const btn = document.getElementById('btnStart');
+            const rect = btn.getBoundingClientRect();
+            spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+            // 隐藏初始按钮（保留之前的区域）
+            btn.style.display = 'none';
+        }
+
+        function revealLanguages() {
+            initMusicOnInteraction();
+            revealSection('section-languages');
+            renderLanguages();
+
+            const btn = document.getElementById('btnLanguages');
+            const rect = btn.getBoundingClientRect();
+            spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        }
+
+        // ========================================
+        // 照片轮播组件
+        // ========================================
+        const TOTAL_PHOTOS = 5;
+        let currentSlide = 0;
+        let carouselInitialized = false;
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        function initCarousel() {
+            if (carouselInitialized) return;
+            carouselInitialized = true;
+
+            const track = document.getElementById('carouselTrack');
+            const dotsContainer = document.getElementById('carouselDots');
+
+            // 生成5张幻灯片
+            for (let i = 0; i < TOTAL_PHOTOS; i++) {
+                const slide = document.createElement('div');
+                slide.className = 'carousel-slide';
+
+                // 占位图（照片加载失败时显示）
+                const placeholder = document.createElement('div');
+                placeholder.className = 'slide-placeholder';
+                placeholder.innerHTML = `
+                    <span class="ph-icon">💝</span>
+                    <span class="ph-num">第 ${i + 1} 张照片</span>
+                `;
+
+                // 真实照片
+                const img = document.createElement('img');
+                img.src = `photo${i + 1}.jpg`;
+                img.alt = `我们的照片 ${i + 1}`;
+                img.style.display = 'none';
+                img.onload = function() {
+                    this.style.display = 'block';
+                    placeholder.style.display = 'none';
+                };
+                img.onerror = function() {
+                    this.style.display = 'none';
+                    placeholder.style.display = 'flex';
+                };
+
+                slide.appendChild(img);
+                slide.appendChild(placeholder);
+                track.appendChild(slide);
+
+                // 生成导航圆点
+                const dot = document.createElement('button');
+                dot.className = 'carousel-dot';
+                dot.setAttribute('aria-label', `第 ${i + 1} 张`);
+                dot.addEventListener('click', () => goToSlide(i));
+                dotsContainer.appendChild(dot);
+            }
+
+            // 箭头事件
+            document.getElementById('carouselPrev').addEventListener('click', () => goToSlide(currentSlide - 1));
+            document.getElementById('carouselNext').addEventListener('click', () => goToSlide(currentSlide + 1));
+
+            // 触摸滑动事件
+            const viewport = document.getElementById('carouselViewport');
+            viewport.addEventListener('touchstart', handleTouchStart, { passive: true });
+            viewport.addEventListener('touchend', handleTouchEnd, { passive: true });
+
+            // 鼠标拖动（桌面端也支持）
+            viewport.addEventListener('mousedown', (e) => {
+                touchStartX = e.clientX;
+                viewport.addEventListener('mouseup', handleMouseUp, { once: true });
+            });
+
+            // 初始状态
+            updateCarousel();
+        }
+
+        function handleTouchStart(e) {
+            touchStartX = e.changedTouches[0].clientX;
+        }
+
+        function handleTouchEnd(e) {
+            touchEndX = e.changedTouches[0].clientX;
+            handleSwipe();
+        }
+
+        function handleMouseUp(e) {
+            touchEndX = e.clientX;
+            handleSwipe();
+        }
+
+        function handleSwipe() {
+            const diffX = touchStartX - touchEndX;
+            const threshold = 50; // 滑动阈值（像素）
+
+            if (Math.abs(diffX) > threshold) {
+                if (diffX > 0) {
+                    // 向左滑 → 下一张
+                    goToSlide(currentSlide + 1);
+                } else {
+                    // 向右滑 → 上一张
+                    goToSlide(currentSlide - 1);
+                }
+            }
+        }
+
+        function goToSlide(index) {
+            // 循环边界
+            if (index < 0) index = 0;
+            if (index >= TOTAL_PHOTOS) index = TOTAL_PHOTOS - 1;
+
+            currentSlide = index;
+            updateCarousel();
+        }
+
+        function updateCarousel() {
+            const track = document.getElementById('carouselTrack');
+            track.style.transform = `translateX(-${currentSlide * 100}%)`;
+
+            // 更新圆点
+            const dots = document.querySelectorAll('.carousel-dot');
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === currentSlide);
+            });
+
+            // 更新计数器
+            document.getElementById('carouselCounter').textContent =
+                `${currentSlide + 1} / ${TOTAL_PHOTOS}`;
+
+            // 更新箭头可见性
+            document.getElementById('carouselPrev').style.opacity = currentSlide === 0 ? '0.3' : '1';
+            document.getElementById('carouselNext').style.opacity = currentSlide === TOTAL_PHOTOS - 1 ? '0.3' : '1';
+        }
+
+        function revealPhoto() {
+            initMusicOnInteraction();
+            revealSection('section-photo');
+            initCarousel();
+
+            const btn = document.getElementById('btnPhoto');
+            const rect = btn.getBoundingClientRect();
+            spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        }
+
+        // ========================================
+        // 按钮点击粒子特效
+        // ========================================
+        document.addEventListener('click', function(e) {
+            const target = e.target;
+            if (target.classList.contains('btn-love') ||
+                target.classList.contains('btn-secondary') ||
+                target.id === 'btnStart' ||
+                target.id === 'btnLanguages' ||
+                target.id === 'btnPhoto') {
+                spawnSparkles(e.clientX, e.clientY);
+            }
+        });
+    </script>
+</body>
+</html>
